@@ -1,0 +1,207 @@
+## Global Variabel
+#@BaseUrl = https://pam-2026-ifs23016-proyek1-be.ifs23016.fun:8080/
+@BaseUrl = https://pam-2026-ifs23016-proyek1-be.rahel.fun:8080/
+@authToken =
+@refreshToken =
+@petId =
+@userid =
+
+### ---------------------------------------
+## Auth
+### ---------------------------------------
+
+### Melakukan pendaftaran
+# @name PostRegister
+POST {{BaseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Tester",
+  "username": "tester",
+  "password": "tester"
+}
+
+### Masuk ke layanan
+# @name PostLogin
+POST {{BaseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "tester",
+  "password": "tester"
+}
+
+> {%
+    client.global.set("authToken", response.body.data.authToken);
+    client.global.set("refreshToken", response.body.data.refreshToken);
+%}
+
+### Keluar dari layanan (skip run)
+# @name PostLogout
+POST {{BaseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+  "authToken": "{{authToken}}"
+}
+
+### Refresh Token layanan
+# @name PostRefreshToken
+POST {{BaseUrl}}/auth/refresh-token
+Content-Type: application/json
+
+{
+  "authToken": "{{authToken}}",
+  "refreshToken": "{{refreshToken}}"
+}
+
+> {%
+    client.global.set("authToken", response.body.data.authToken);
+    client.global.set("refreshToken", response.body.data.refreshToken);
+%}
+
+### ---------------------------------------
+## Users
+### ---------------------------------------
+
+### Mengambil informasi akun
+# @name GetUserMe
+GET {{BaseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+> {%
+    if (response.status === 200) {
+        client.global.set("userId", response.body.data.user.id);
+    }
+%}
+
+### Mengubah informasi akun
+# @name PutUserMe
+PUT {{BaseUrl}}/users/me
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "name": "Tester Update",
+  "username": "tester"
+}
+
+### Mengubah kata sandi akun
+# @name PutUserMePassword
+PUT {{BaseUrl}}/users/me/password
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "newPassword": "tester",
+  "password": "tester"
+}
+
+### Mengubah photo profile
+# @name PutUserMePhoto
+PUT {{BaseUrl}}/users/me/photo
+Authorization: Bearer {{authToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="example.png"
+Content-Type: image/png
+
+< ./uploads/examples/me.png
+--WebAppBoundary--
+
+### Mengambil foto pengguna berdasarkan id-nya
+@userId = 00ed9d33-61b0-48b7-a32a-6510af028731
+
+# @name GetMyPhoto
+GET {{BaseUrl}}/images/users/{{userId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### ---------------------------------------
+## Pets (Pet Adoption and Marketplace)
+### ---------------------------------------
+
+### Mengambil semua data hewan milik user saat ini (dengan filter opsional)
+# @name GetPets
+GET {{BaseUrl}}/pets?search=&status=tersedia&listingType=adopsi
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### Mengambil statistik hewan di Home
+# @name GetPetStats
+GET {{BaseUrl}}/pets/stats
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### Menambahkan data hewan
+# @name PostPet
+POST {{BaseUrl}}/pets
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "title": "Kucing Persia Lucu",
+  "description": "Kucing persia jantan usia 1 tahun, jinak dan sehat",
+  "status": "tersedia",
+  "species": "Kucing",
+  "breed": "Persia",
+  "age": "1 tahun",
+  "price": "500000",
+  "location": "Bandung, Jawa Barat",
+  "listingType": "jual"
+}
+
+> {%
+    client.global.set("petId", response.body.data.petId);
+%}
+
+### Mengambil data hewan berdasarkan id
+# @name GetPetById
+GET {{BaseUrl}}/pets/{{petId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### Mengubah data hewan
+# @name PutPet
+PUT {{BaseUrl}}/pets/{{petId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+{
+  "title": "Kucing Persia Lucu (Update)",
+  "description": "Kucing persia jantan usia 1 tahun, sudah divaksin lengkap",
+  "status": "tersedia",
+  "species": "Kucing",
+  "breed": "Persia",
+  "age": "1 tahun",
+  "price": "450000",
+  "location": "Bandung, Jawa Barat",
+  "listingType": "jual"
+}
+
+### Mengubah foto hewan
+# @name PutPetCover
+PUT {{BaseUrl}}/pets/{{petId}}/cover
+Authorization: Bearer {{authToken}}
+Content-Type: multipart/form-data; boundary=WebAppBoundary
+
+--WebAppBoundary
+Content-Disposition: form-data; name="file"; filename="example.png"
+Content-Type: image/png
+
+< ./uploads/examples/me.png
+--WebAppBoundary--
+
+### Mengambil foto hewan berdasarkan id
+# @name GetPetCover
+GET {{BaseUrl}}/images/pets/{{petId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
+
+### Menghapus data hewan
+# @name DeletePet
+DELETE {{BaseUrl}}/pets/{{petId}}
+Authorization: Bearer {{authToken}}
+Content-Type: application/json
